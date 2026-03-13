@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦞 Automaton Joke Economy</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-deep: #0a0a1a;
+            --bg-panel: #121228;
+            --accent-red: #e63946;
+            --accent-cyan: #00d4aa;
+            --accent-purple: #9d4edd;
+            --accent-gold: #ffb703;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --border-glow: rgba(157, 78, 221, 0.3);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(157, 78, 221, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(230, 57, 70, 0.1) 0%, transparent 50%),
+                linear-gradient(180deg, #0a0a1a 0%, #121228 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 1px solid var(--border-glow);
+            margin-bottom: 30px;
+        }
+        
+        .logo-lobster {
+            font-size: 64px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 20px rgba(230, 57, 70, 0.5));
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .header h1 {
+            font-family: 'VT323', monospace;
+            font-size: 48px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #e63946 0%, #9d4edd 50%, #00d4aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+        
+        .treasury-panel {
+            background: linear-gradient(135deg, rgba(18, 18, 40, 0.9) 0%, rgba(30, 20, 60, 0.8) 100%);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .treasury-title {
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            color: var(--accent-gold);
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+        
+        .real-balance {
+            font-family: 'VT323', monospace;
+            font-size: 72px;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 30px rgba(0, 212, 170, 0.5);
+            margin-bottom: 5px;
+        }
+        
+        .balance-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+        }
+        
+        .wallet-address-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: var(--accent-cyan);
+            word-break: break-all;
+        }
+        
+        .hatch-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .hatch-section.ready {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 30px rgba(255, 183, 3, 0.3);
+        }
+        
+        .hatch-progress {
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-purple) 0%, var(--accent-cyan) 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 20px rgba(157, 78, 221, 0.5);
+        }
+        
+        .hatch-status {
+            margin-top: 15px;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+        }
+        
+        .hatch-status.ready {
+            color: var(--accent-gold);
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 183, 3, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(255, 183, 3, 0.8); }
+        }
+        
+        .hatch-btn {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #ff6b35 100%);
+            color: #0a0a1a;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 12px;
+            font-family: 'VT323', monospace;
+            font-size: 24px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: none;
+        }
+        
+        .hatch-btn.show {
+            display: inline-block;
+        }
+        
+        .hatch-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(255, 183, 3, 0.5);
+        }
+        
+        .hatch-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: linear-gradient(135deg, rgba(18, 18, 40, 0.9) 0%, rgba(30, 20, 60, 0.8) 100%);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-glow);
+        }
+        
+        .panel-title {
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+        }
+        
+        #qrcode {
+            margin: 20px auto;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            width: fit-content;
+        }
+        
+        .pay-instruction {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .pay-amount {
+            font-family: 'VT323', monospace;
+            font-size: 48px;
+            color: var(--accent-gold);
+        }
+        
+        .agent-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .agent-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 3px solid var(--accent-cyan);
+        }
+        
+        .agent-name {
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            color: var(--accent-cyan);
+            margin-bottom: 5px;
+        }
+        
+        .agent-gen {
+            display: inline-block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.1);
+            padding: 2px 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .event-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .event-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border-left: 3px solid var(--accent-purple);
+        }
+        
+        .event-type {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--accent-purple);
+            margin-bottom: 5px;
+        }
+        
+        .event-content {
+            font-size: 14px;
+        }
+        
+        .event-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .stats-link {
+            display: inline-block;
+            color: var(--accent-cyan);
+            text-decoration: none;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .stats-link:hover {
+            color: var(--accent-gold);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-lobster">🦞</div>
+            <h1>AUTOMATON JOKE ECONOMY</h1>
+            <p>Real Treasury • Real Agents • Real Decisions</p>
+        </div>
+        
+        <!-- Treasury Panel -->
+        <div class="treasury-panel">
+            <div class="treasury-title">◈ TREASURY BALANCE (REAL) ◈</div>
+            <div class="real-balance" id="realBalance">--.-- USDC</div>
+            <div class="balance-label">ON-BLOCKCHAIN BALANCE</div>
+            
+            <div class="wallet-address-box" id="treasuryAddress">
+                0xe24249807f7BB43EC760ff26223b9D09e361129E
+            </div>
+            
+            <div class="hatch-section" id="hatchSection">
+                <div class="hatch-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="hatchProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="hatch-status" id="hatchStatus">
+                    Checking treasury status...
+                </div>
+                <button class="hatch-btn" id="hatchBtn" onclick="hatchAgent()">
+                    🥚 HATCH NEW AGENT (10 USDC)
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Payment Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span style="font-size: 24px;">💎</span>
+                    <span class="panel-title">FEED THE AUTOMATON</span>
+                </div>
+                
+                <div class="pay-instruction">
+                    <div class="pay-amount">0.5 USDC</div>
+                    <p style="color: var(--text-secondary); margin-top: 10px;">
+                        Send USDC on Base to the treasury address above.<br>
+                        Every 0.5 USDC brings us closer to hatching a new agent!
+                    </p>
+                </div>
+                
+                <div id="qrcode"></div>
+                
+                <p style="text-align: center; color: var(--text-secondary); font-size: 12px;">
+                    Or scan this QR code with your wallet
+                </p>
+            </div>
+            
+            <!-- Events Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span style="font-size: 24px;">📡</span>
+                    <span class="panel-title">SYSTEM EVENTS</span>
+                </div>
+                <div class="event-list" id="eventList">
+                    <div class="event-item">
+                        <div class="event-type">SYSTEM</div>
+                        <div class="event-content">Initializing Automaton Prime...</div>
+                        <div class="event-time">Just now</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Agent Fleet Panel -->
+            <div class="panel full-width">
+                <div class="panel-header">
+                    <span style="font-size: 24px;">🤖</span>
+                    <span class="panel-title">AGENT FLEET</span>
+                </div>
+                <div class="agent-list" id="agentList">
+                    <!-- Agents populated dynamically -->
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <a href="/stats" class="stats-link">📊 View Detailed Statistics →</a>
+        </div>
+    </div>
+
+    <script>
+        const TREASURY_ADDRESS = '0xe24249807f7BB43EC760ff26223b9D09e361129E';
+        const HATCH_THRESHOLD = 10.0;
+        
+        // Generate QR Code
+        function generateQR() {
+            const qrPayload = JSON.stringify({
+                type: "payment",
+                to: TREASURY_ADDRESS,
+                amount: "0.5",
+                token: "USDC",
+                chain: "base"
+            });
+            
+            new QRCode(document.getElementById("qrcode"), {
+                text: qrPayload,
+                width: 200,
+                height: 200,
+                colorDark: "#0a0a1a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+        
+        // Update state
+        async function updateState() {
+            try {
+                const res = await fetch('/api/state');
+                const data = await res.json();
+                
+                if (data.success) {
+                    const state = data.data;
+                    
+                    // Update real balance
+                    document.getElementById('realBalance').textContent = 
+                        state.treasury.realBalance.toFixed(2) + ' USDC';
+                    
+                    // Update hatch progress
+                    const progress = state.treasury.hatchProgress;
+                    document.getElementById('hatchProgress').style.width = progress + '%';
+                    
+                    // Update hatch status
+                    const hatchSection = document.getElementById('hatchSection');
+                    const hatchStatus = document.getElementById('hatchStatus');
+                    const hatchBtn = document.getElementById('hatchBtn');
+                    
+                    if (state.treasury.canHatch) {
+                        hatchSection.classList.add('ready');
+                        hatchStatus.classList.add('ready');
+                        hatchStatus.textContent = '✓ READY TO HATCH! Click button below.';
+                        hatchBtn.classList.add('show');
+                    } else {
+                        hatchSection.classList.remove('ready');
+                        hatchStatus.classList.remove('ready');
+                        hatchStatus.textContent = 
+                            `Need ${state.treasury.neededForHatch.toFixed(2)} more USDC to hatch new agent`;
+                        hatchBtn.classList.remove('show');
+                    }
+                    
+                    // Update agents
+                    const agentList = document.getElementById('agentList');
+                    agentList.innerHTML = state.agents.map(agent => `
+                        <div class="agent-card">
+                            <div class="agent-name">${agent.name}</div>
+                            <span class="agent-gen">Gen ${agent.generation}</span>
+                            <div style="margin-top: 10px; font-size: 13px; color: var(--text-secondary);">
+                                ${agent.goal}
+                            </div>
+                            ${agent.cost ? `<div style="margin-top: 8px; font-size: 12px; color: var(--accent-gold);">Cost: ${agent.cost} USDC</div>` : ''}
+                        </div>
+                    `).join('');
+                    
+                    // Update events
+                    const eventList = document.getElementById('eventList');
+                    eventList.innerHTML = state.events.slice(0, 10).map(event => `
+                        <div class="event-item">
+                            <div class="event-type">${event.event_type.toUpperCase()}</div>
+                            <div class="event-content">${event.content}</div>
+                            <div class="event-time">${new Date(event.created_at).toLocaleString()}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Update error:', err);
+            }
+        }
+        
+        // Hatch agent
+        async function hatchAgent() {
+            const btn = document.getElementById('hatchBtn');
+            btn.disabled = true;
+            btn.textContent = '🥚 HATCHING...';
+            
+            try {
+                const res = await fetch('/api/hatch', { method: 'POST' });
+                const data = await res.json();
+                
+                if (data.success) {
+                    alert(`🎉 ${data.message}`);
+                } else {
+                    alert('❌ ' + data.error);
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🥚 HATCH NEW AGENT (10 USDC)';
+                updateState();
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            generateQR();
+            updateState();
+            setInterval(updateState, 5000); // Refresh every 5 seconds
+        });
+    </script>
+</body>
+</html>
